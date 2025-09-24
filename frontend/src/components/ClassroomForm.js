@@ -27,19 +27,19 @@ function ClassroomForm() {
   return (
     <div className="form-container">
       <h3>Add Faculty</h3>
-      <input placeholder="Faculty Name" value={facultyName} onChange={(e) => setFacultyName(e.target.value)} />
-      <input placeholder="Subjects (comma separated)" value={facultySubjects} onChange={(e) => setFacultySubjects(e.target.value)} />
-      <button onClick={handleAddFaculty}>Add Faculty</button>
+      <input className="neon-input" placeholder="Faculty Name" value={facultyName} onChange={(e) => setFacultyName(e.target.value)} />
+      <input className="neon-input" placeholder="Subjects (comma separated)" value={facultySubjects} onChange={(e) => setFacultySubjects(e.target.value)} />
+      <button className="neon-btn secondary" onClick={handleAddFaculty}>Add Faculty</button>
 
       <h3>Add Subject</h3>
-      <input placeholder="Subject Name" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} />
-      <input placeholder="Classes per week" type="number" value={classesPerWeek} onChange={(e) => setClassesPerWeek(e.target.value)} />
-      <button onClick={handleAddSubject}>Add Subject</button>
+      <input className="neon-input" placeholder="Subject Name" value={subjectName} onChange={(e) => setSubjectName(e.target.value)} />
+      <input className="neon-input" placeholder="Classes per week" type="number" value={classesPerWeek} onChange={(e) => setClassesPerWeek(e.target.value)} />
+      <button className="neon-btn primary" onClick={handleAddSubject}>Add Subject</button>
 
       <h3>Add Room</h3>
-      <input placeholder="Room Name" value={roomName} onChange={(e) => setRoomName(e.target.value)} />
-      <input placeholder="Capacity" type="number" value={roomCapacity} onChange={(e) => setRoomCapacity(e.target.value)} />
-      <button onClick={handleAddRoom}>Add Room</button>
+      <input className="neon-input" placeholder="Room Name" value={roomName} onChange={(e) => setRoomName(e.target.value)} />
+      <input className="neon-input" placeholder="Capacity" type="number" value={roomCapacity} onChange={(e) => setRoomCapacity(e.target.value)} />
+      <button className="neon-btn secondary" onClick={handleAddRoom}>Add Room</button>
     </div>
   );
 }

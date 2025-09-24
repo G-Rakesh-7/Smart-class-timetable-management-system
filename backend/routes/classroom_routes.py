@@ -36,3 +36,15 @@ def add_room():
 def get_faculties():
     faculties = Faculty.query.all()
     return jsonify([{"id": f.id, "name": f.name, "subjects": f.subjects.split(",")} for f in faculties])
+
+# Get all subjects
+@classroom_bp.route('/subjects', methods=['GET'])
+def get_subjects():
+    subjects = Subject.query.all()
+    return jsonify([{"id": s.id, "name": s.name, "classes_per_week": s.classes_per_week} for s in subjects])
+
+# Get all rooms
+@classroom_bp.route('/rooms', methods=['GET'])
+def get_rooms():
+    rooms = Room.query.all()
+    return jsonify([{"id": r.id, "name": r.name, "capacity": r.capacity} for r in rooms])

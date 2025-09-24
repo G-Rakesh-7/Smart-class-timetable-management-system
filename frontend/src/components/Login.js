@@ -1,43 +1,68 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { login } from "../services/api";
 
 function Login() {
+  const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const navigate = useNavigate();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await login(username, password);
-      // Save token if needed: localStorage.setItem("token", res.data.token);
+  const handleLogin = () => {
+    if (username && password) {
       navigate("/dashboard");
-    } catch (err) {
-      setError(err.response?.data?.message || "Login failed");
+    } else {
+      alert("Please enter username and password");
     }
   };
 
+  const handleSignUp = () => {
+    navigate("/signup");
+  };
+
   return (
-    <div className="login-container">
-      <h2>Smart Classroom Scheduler</h2>
-      <form onSubmit={handleSubmit}>
+    <div className="center-screen">
+      {/* Card */}
+      <div className="neon-card">
+
+        {/* Heading */}
+        <h2 className="neon-title">Smart Classroom Scheduler</h2>
+
+        {/* Username Input */}
         <input
           type="text"
           placeholder="Username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
+          className="neon-input"
         />
+
+        {/* Password Input */}
         <input
           type="password"
           placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          className="neon-input"
         />
-        <button type="submit">Login</button>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-      </form>
+
+        {/* Login Button */}
+        <button
+          onClick={handleLogin}
+          className="neon-btn primary"
+        >
+          Login
+        </button>
+
+        {/* Sign Up */}
+        <div className="text-center mt-4">
+          <p className="neon-subtitle">Don't have an account?</p>
+          <button
+            onClick={handleSignUp}
+            className="neon-btn secondary"
+          >
+            Sign Up
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

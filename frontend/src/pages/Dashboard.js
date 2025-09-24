@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { addFaculty, addSubject, addRoom, getFaculties, getSubjects, getRooms } from "../services/api";
 
 function Dashboard() {
+  const navigate = useNavigate();
   const [faculties, setFaculties] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [rooms, setRooms] = useState([]);
@@ -41,37 +43,35 @@ function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-6">
-      <h1 className="text-4xl font-bold text-center text-blue-600 mb-8">Dashboard</h1>
+    <div className="center-screen" style={{flexDirection: 'column', width: '100%'}}>
+      <h1 className="neon-title" style={{marginBottom: 24}}>Student Dashboard</h1>
 
-      {/* Action buttons */}
-      <div className="flex justify-center gap-4 mb-8">
-        <button className="bg-blue-500 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-600" onClick={handleAddFaculty}>Add Faculty</button>
-        <button className="bg-green-500 text-white px-4 py-2 rounded-lg shadow hover:bg-green-600" onClick={handleAddSubject}>Add Subject</button>
-        <button className="bg-purple-500 text-white px-4 py-2 rounded-lg shadow hover:bg-purple-600" onClick={handleAddRoom}>Add Room</button>
-      </div>
-
-      {/* Info cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-          <h2 className="text-xl font-semibold mb-4 text-gray-700">Faculties</h2>
-          <ul className="space-y-2">
-            {faculties.map(f => <li key={f.id} className="text-gray-800">{f.name} ({f.subjects.join(", ")})</li>)}
-          </ul>
+      {/* Feature tiles */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+        gap: 16,
+        width: '100%',
+        maxWidth: 1000
+      }}>
+        <div className="neon-card" style={{cursor: 'pointer'}} onClick={() => navigate('/profile')}>
+          <h2 className="neon-title" style={{marginBottom: 8}}>Profile</h2>
+          <p className="neon-subtitle">View personal details and contact info</p>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-          <h2 className="text-xl font-semibold mb-4 text-gray-700">Subjects</h2>
-          <ul className="space-y-2">
-            {subjects.map(s => <li key={s.id} className="text-gray-800">{s.name} ({s.classes_per_week} classes/week)</li>)}
-          </ul>
+        <div className="neon-card" style={{cursor: 'pointer'}} onClick={() => navigate('/register')}>
+          <h2 className="neon-title" style={{marginBottom: 8}}>Course Registration</h2>
+          <p className="neon-subtitle">Choose UG/PG and select semester</p>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition">
-          <h2 className="text-xl font-semibold mb-4 text-gray-700">Rooms</h2>
-          <ul className="space-y-2">
-            {rooms.map(r => <li key={r.id} className="text-gray-800">{r.name} (Capacity: {r.capacity})</li>)}
-          </ul>
+        <div className="neon-card" style={{cursor: 'pointer'}} onClick={() => navigate('/timetable')}>
+          <h2 className="neon-title" style={{marginBottom: 8}}>Timetable</h2>
+          <p className="neon-subtitle">Generate timetable based on selections</p>
+        </div>
+
+        <div className="neon-card" style={{cursor: 'pointer'}} onClick={() => navigate('/achievements')}>
+          <h2 className="neon-title" style={{marginBottom: 8}}>Achievements</h2>
+          <p className="neon-subtitle">Track performance and achievements</p>
         </div>
       </div>
     </div>
