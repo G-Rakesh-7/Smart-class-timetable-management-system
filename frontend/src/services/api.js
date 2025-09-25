@@ -6,8 +6,11 @@ const API = axios.create({
 });
 
 // -------- Auth --------
-export const login = (username, password) =>
-  API.post("/auth/login", { username, password });
+export const login = (username, password) => {
+  console.log("API: Making login request to:", "http://127.0.0.1:5000/api/auth/login");
+  console.log("API: Login data:", { username, password });
+  return API.post("/auth/login", { username, password });
+};
 
 export const signup = (userData) =>
   API.post("/auth/signup", userData);

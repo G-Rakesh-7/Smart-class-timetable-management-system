@@ -34,6 +34,14 @@ class Program(db.Model):
     name = db.Column(db.String(50), nullable=False)
     description = db.Column(db.String(255))
 
+class Branch(db.Model):
+    __tablename__ = "branches"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), nullable=False)
+    program_id = db.Column(db.Integer, db.ForeignKey('programs.id'))
+    description = db.Column(db.String(255))
+    program = db.relationship("Program")
+
 class Semester(db.Model):
     __tablename__ = "semesters"
     id = db.Column(db.Integer, primary_key=True)

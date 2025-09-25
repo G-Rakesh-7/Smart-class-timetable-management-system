@@ -8,6 +8,12 @@ function TimetablePage() {
   const [loading, setLoading] = useState(false);
   const location = useLocation();
   const selection = location.state || {};
+  const { program, branch, semester } = selection;
+
+  // Clear timetable when component mounts or selection changes
+  useEffect(() => {
+    setTimetable(null);
+  }, [program, branch, semester]);
 
   useEffect(() => {
     if (selection.program && selection.semester) {
@@ -36,12 +42,16 @@ function TimetablePage() {
     }
   };
 
+  const handleClearTimetable = () => {
+    setTimetable(null);
+  };
+
   return (
     <div className="center-screen" style={{flexDirection: 'column', width: '100%'}}>
       <h1 className="neon-title" style={{marginBottom: 8}}>Timetable Generator</h1>
-      {selection.program && selection.semester && (
+      {program && branch && semester && (
         <p className="neon-subtitle" style={{marginBottom: 16}}>
-          {selection.program} - {selection.semester}
+          {program} - {branch} - Semester {semester}
         </p>
       )}
 
@@ -63,7 +73,7 @@ function TimetablePage() {
         </div>
       )}
 
-      <div style={{maxWidth: 300, width: '100%', marginBottom: 16}}>
+      <div style={{maxWidth: 400, width: '100%', marginBottom: 16, display: 'flex', gap: 12}}>
         <button 
           className="neon-btn primary" 
           onClick={handleGenerate}
@@ -71,6 +81,14 @@ function TimetablePage() {
         >
           {loading ? "Generating..." : "Generate Timetable"}
         </button>
+        {timetable && (
+          <button 
+            className="neon-btn secondary" 
+            onClick={handleClearTimetable}
+          >
+            Clear Timetable
+          </button>
+        )}
       </div>
 
       {timetable && !timetable.error && (
@@ -79,17 +97,17 @@ function TimetablePage() {
             <thead>
               <tr>
                 <th>Day / Time</th>
-                {timetable["Monday"] && Object.keys(timetable["Monday"]).map(slot => (
+                {["9-10","10-11","11-12","12-1","2-3","3-4"].map(slot => (
                   <th key={slot}>{slot}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
-              {Object.entries(timetable).map(([day, slots]) => (
+              {["Monday","Tuesday","Wednesday","Thursday","Friday"].map(day => (
                 <tr key={day}>
                   <td style={{fontWeight: 700}}>{day}</td>
-                  {slots && Object.values(slots).map((val, i) => (
-                    <td key={i}>{val || ""}</td>
+                  {["9-10","10-11","11-12","12-1","2-3","3-4"].map(slot => (
+                    <td key={slot}>{timetable[day] && timetable[day][slot] ? timetable[day][slot] : ""}</td>
                   ))}
                 </tr>
               ))}

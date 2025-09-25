@@ -1,15 +1,36 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 function ProfilePage() {
-  // Static mock data for now; can be wired to backend later
-  const profile = {
-    name: "John Doe",
-    registrationNumber: "22CS1001",
-    email: "john.doe@example.com",
-    phone: "+91 98765 43210",
-    program: "UG - B.Tech CSE",
-    year: "3rd Year",
-  };
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    // Get user data from localStorage
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      const user = JSON.parse(userData);
+      setProfile({
+        name: user.name,
+        registrationNumber: user.registration_no,
+        email: user.email,
+        phone: user.phone,
+        program: user.program === 'UG' ? 'Undergraduate (UG)' : 'Postgraduate (PG)',
+        year: user.program === 'UG' ? 'B.Tech' : 'M.Tech',
+      });
+    }
+  }, []);
+
+  if (!profile) {
+    return (
+      <div className="center-screen">
+        <div className="neon-card" style={{maxWidth: 680, width: '100%'}}>
+          <h2 className="neon-title">Profile</h2>
+          <p style={{color: 'var(--neon-pink)', textAlign: 'center'}}>
+            Please login to view your profile
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="center-screen">
@@ -37,7 +58,7 @@ function ProfilePage() {
             <div>{profile.program}</div>
           </div>
           <div>
-            <div className="neon-subtitle">Year</div>
+            <div className="neon-subtitle">Degree</div>
             <div>{profile.year}</div>
           </div>
         </div>

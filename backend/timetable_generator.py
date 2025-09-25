@@ -4,7 +4,7 @@ import random
 from collections import defaultdict
 
 DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday"]
-TIME_SLOTS = ["9-10","10-11","11-12","12-1","2-3","3-4"]
+TIME_SLOTS = ["9-10","10-11","11-12","12-1","2-3","3-4"]  # Chronological order
 
 def generate_timetable(program=None, semester=None):
     """
@@ -13,15 +13,16 @@ def generate_timetable(program=None, semester=None):
     - A room can host only 1 class per day/slot
     - Prefer rooms with capacity >= enrolled students (or default 60)
     - Uses course offerings and enrollments
+    - Shows only courses for the selected semester
     """
-    # Initialize empty timetable grid
+    # Initialize empty timetable grid with proper time slot order
     timetable = {day: {slot: "" for slot in TIME_SLOTS} for day in DAYS}
     
     # Track faculty and room availability
     faculty_schedule = defaultdict(set)  # faculty_id -> {(day, slot), ...}
     room_schedule = defaultdict(set)     # room_id -> {(day, slot), ...}
     
-    # Get course offerings for the program/semester
+    # Get course offerings for the SPECIFIC program/semester only
     if program and semester:
         # Find semester by program and number
         semester_obj = Semester.query.join(Program).filter(
@@ -32,13 +33,14 @@ def generate_timetable(program=None, semester=None):
         if not semester_obj:
             return {"error": f"Semester {semester} not found for program {program}"}
         
+        # Get ONLY courses for this specific semester
         course_offerings = CourseOffering.query.filter_by(semester_id=semester_obj.id).all()
+        print(f"Found {len(course_offerings)} courses for {program} Semester {semester}")
     else:
-        # Fallback to all course offerings
-        course_offerings = CourseOffering.query.all()
+        return {"error": "Program and semester must be specified"}
     
     if not course_offerings:
-        return {"error": "No course offerings found"}
+        return {"error": f"No course offerings found for {program} Semester {semester}"}
     
     # Get all rooms and faculties
     rooms = Room.query.all()
@@ -48,8 +50,10 @@ def generate_timetable(program=None, semester=None):
     rooms.sort(key=lambda r: r.capacity, reverse=True)
     
     # Process each course offering
+    assigned_courses = 0
     for offering in course_offerings:
         if not offering.faculty_id or not offering.course:
+            print(f"Skipping {offering.course.name if offering.course else 'Unknown'} - missing faculty or course")
             continue
             
         # Get enrolled students count
@@ -59,7 +63,7 @@ def generate_timetable(program=None, semester=None):
         # Find suitable room and time slot
         assigned = False
         attempts = 0
-        max_attempts = 50  # Prevent infinite loops
+        max_attempts = 100  # Increased attempts for better assignment
         
         while not assigned and attempts < max_attempts:
             day = random.choice(DAYS)
@@ -90,12 +94,15 @@ def generate_timetable(program=None, semester=None):
                     f"[{suitable_room.name}] (Students: {enrolled_count})"
                 )
                 assigned = True
+                assigned_courses += 1
+                print(f"Assigned: {offering.course.name} to {day} {slot}")
             else:
                 attempts += 1
         
         if not assigned:
             print(f"Warning: Could not assign {offering.course.name}")
     
+    print(f"Successfully assigned {assigned_courses} out of {len(course_offerings)} courses")
     return timetable
 
 def get_course_offerings_for_semester(program, semester):

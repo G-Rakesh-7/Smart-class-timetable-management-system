@@ -10,9 +10,41 @@ def login():
     data = request.json
     username = data.get('username')
     password = data.get('password')
-    # For hackathon, simple dummy login
+    
+    # Try to find student by registration number or email
+    student = Student.query.filter(
+        (Student.registration_no == username) | (Student.email == username)
+    ).first()
+    
+    if student and student.password == password:
+        return jsonify({
+            "message": "Login successful", 
+            "token": "dummy_token",
+            "user": {
+                "id": student.id,
+                "name": student.name,
+                "registration_no": student.registration_no,
+                "email": student.email,
+                "phone": student.phone,
+                "program": student.program
+            }
+        })
+    
+    # Fallback to admin login for demo
     if username == "admin" and password == "admin":
-        return jsonify({"message": "Login successful", "token": "dummy_token"}) 
+        return jsonify({
+            "message": "Login successful", 
+            "token": "dummy_token",
+            "user": {
+                "id": 0,
+                "name": "Admin User",
+                "registration_no": "ADMIN001",
+                "email": "admin@example.com",
+                "phone": "+91 00000 00000",
+                "program": "UG"
+            }
+        })
+    
     return jsonify({"message": "Invalid credentials"}), 401
 
 @auth_bp.route('/signup', methods=['POST'])

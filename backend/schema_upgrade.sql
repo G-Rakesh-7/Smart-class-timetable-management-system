@@ -9,6 +9,15 @@ CREATE TABLE IF NOT EXISTS programs (
   description VARCHAR(255)
 );
 
+-- Branches table
+CREATE TABLE IF NOT EXISTS branches (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(50) NOT NULL,
+  program_id INT NOT NULL,
+  description VARCHAR(255),
+  CONSTRAINT fk_branch_program FOREIGN KEY (program_id) REFERENCES programs(id)
+);
+
 -- Semesters table
 CREATE TABLE IF NOT EXISTS semesters (
   id INT PRIMARY KEY AUTO_INCREMENT,
@@ -86,6 +95,14 @@ INSERT INTO programs (name, description) VALUES
 ('UG', 'Undergraduate Program'),
 ('PG', 'Postgraduate Program');
 
+-- Insert branches
+INSERT INTO branches (name, program_id, description) VALUES 
+('CSE', 1, 'Computer Science and Engineering'),
+('ECE', 1, 'Electronics and Communication Engineering'),
+('CS', 2, 'Computer Science'),
+('IT', 2, 'Information Technology');
+
+-- Insert semesters (8 for UG, 4 for PG)
 INSERT INTO semesters (program_id, number) VALUES 
 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8),
 (2, 1), (2, 2), (2, 3), (2, 4);

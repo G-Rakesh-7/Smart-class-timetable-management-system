@@ -1,16 +1,40 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { login } from "../services/api";
 
 function Login() {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleLogin = () => {
-    if (username && password) {
+  const handleLogin = async () => {
+    if (!username || !password) {
+      setError("Please enter username and password");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      console.log("Attempting login with:", { username, password });
+      const response = await login(username, password);
+      console.log("Login response:", response);
+      
+      // Store user data in localStorage
+      localStorage.setItem('user', JSON.stringify(response.data.user));
+      localStorage.setItem('token', response.data.token);
+      
+      console.log("User data stored:", response.data.user);
       navigate("/dashboard");
-    } else {
-      alert("Please enter username and password");
+    } catch (error) {
+      console.error("Login error:", error);
+      console.error("Error response:", error.response);
+      setError(error.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -44,12 +68,20 @@ function Login() {
           className="neon-input"
         />
 
+        {/* Error Message */}
+        {error && (
+          <div style={{ color: 'var(--neon-pink)', marginBottom: '10px', textAlign: 'center' }}>
+            {error}
+          </div>
+        )}
+
         {/* Login Button */}
         <button
           onClick={handleLogin}
           className="neon-btn primary"
+          disabled={loading}
         >
-          Login
+          {loading ? "Logging in..." : "Login"}
         </button>
 
         {/* Sign Up */}
